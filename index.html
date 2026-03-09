@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web 2.0 Link Builder</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e17;--card:#111827;--card2:#1a2332;--border:#1e293b;--accent:#4f8fff;--green:#34d399;--red:#ef4444;--yellow:#fbbf24;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--radius:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:none;border-radius:8px;font-size:.9rem;padding:10px 20px;transition:all .2s}
+input,select,textarea{font-family:inherit;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 14px;font-size:.9rem;width:100%;outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.btn{background:var(--accent);color:#fff;font-weight:600}.btn:hover{opacity:.85}
+.btn-green{background:var(--green);color:#000}.btn-red{background:var(--red);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:6px 14px;font-size:.8rem}
+
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:100%;max-width:440px}
+.auth-box h1{font-size:1.5rem;margin-bottom:6px;text-align:center}
+.auth-box .sub{color:var(--text2);text-align:center;margin-bottom:24px;font-size:.9rem}
+.auth-box .field{margin-bottom:16px}
+.auth-box .field label{display:block;font-size:.8rem;color:var(--text2);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.auth-box .error{color:var(--red);font-size:.85rem;text-align:center;margin-bottom:12px}
+.auth-box .switch{text-align:center;margin-top:20px;font-size:.9rem;color:var(--text2)}
+.auth-box .switch a{cursor:pointer}
+
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;position:fixed;height:100vh;z-index:10}
+.sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sidebar .logo h2{font-size:1.1rem;color:var(--accent)}
+.sidebar .logo .site{font-size:.75rem;color:var(--text3);margin-top:4px;word-break:break-all}
+.sidebar nav{flex:1;padding:8px 0}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);font-size:.9rem;transition:all .15s;cursor:pointer}
+.sidebar nav a:hover,.sidebar nav a.active{color:var(--text);background:rgba(79,143,255,.08)}
+.sidebar nav a.active{border-right:3px solid var(--accent);color:var(--accent)}
+.sidebar .user-section{padding:12px 20px;border-top:1px solid var(--border);font-size:.85rem;color:var(--text2)}
+.sidebar .user-section .username{color:var(--text);font-weight:600}
+.main{margin-left:240px;flex:1;padding:30px;max-width:1200px}
+.main h1{font-size:1.6rem;margin-bottom:4px}
+.main .page-sub{color:var(--text2);margin-bottom:24px;font-size:.9rem}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+.card h3{font-size:1rem;margin-bottom:16px;color:var(--text)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center}
+.stat-card .num{font-size:2rem;font-weight:700;color:var(--accent)}
+.stat-card .label{font-size:.8rem;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.stat-card.green .num{color:var(--green)}
+.stat-card.red .num{color:var(--red)}
+.stat-card.yellow .num{color:var(--yellow)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th{text-align:left;padding:10px 12px;color:var(--text3);font-weight:600;text-transform:uppercase;font-size:.75rem;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+.tbl tr:hover td{background:rgba(79,143,255,.03)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.badge-live{background:rgba(52,211,153,.15);color:var(--green)}
+.badge-dead{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-draft{background:rgba(251,191,36,.15);color:var(--yellow)}
+.badge-pub{background:rgba(79,143,255,.15);color:var(--accent)}
+.badge-pending{background:rgba(251,191,36,.15);color:var(--yellow)}
+
+.stepper{display:flex;gap:0;margin-bottom:30px}
+.step{flex:1;text-align:center;padding:12px 8px;background:var(--card);border:1px solid var(--border);font-size:.8rem;color:var(--text3);position:relative;cursor:default}
+.step:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+.step:last-child{border-radius:0 var(--radius) var(--radius) 0}
+.step.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.step.done{background:rgba(52,211,153,.12);color:var(--green);border-color:rgba(52,211,153,.3)}
+.step .snum{font-weight:700;margin-right:4px}
+
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.plat-card{background:var(--card2);border:2px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;cursor:pointer;transition:all .2s;font-size:.9rem}
+.plat-card{position:relative}
+.plat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.plat-card.selected{border-color:var(--accent);background:rgba(79,143,255,.08)}
+.plat-card .check-badge{display:none;position:absolute;top:6px;right:8px;background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.plat-card.selected .check-badge{display:flex}
+.plat-card.selected .edit-btn{right:32px}
+.plat-card .edit-btn{position:absolute;top:6px;right:6px;opacity:0;transition:opacity .2s;background:var(--card);border:1px solid var(--border);border-radius:4px;padding:2px 5px;font-size:.7rem;cursor:pointer;color:var(--text2);z-index:2}
+.plat-card:hover .edit-btn{opacity:1}
+.plat-card .edit-btn:hover{color:var(--accent);border-color:var(--accent)}
+.plat-card .icon{font-size:1.6rem;margin-bottom:6px}
+
+.result-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.result-item:last-child{border-bottom:none}
+.result-item .r-title{color:var(--accent);font-weight:600;font-size:.9rem}
+.result-item .r-url{color:var(--green);font-size:.75rem;margin-top:2px;word-break:break-all}
+.result-item .r-snip{color:var(--text2);font-size:.8rem;margin-top:4px}
+
+.title-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);margin-bottom:10px;cursor:pointer;transition:all .2s}
+.title-opt:hover{border-color:var(--accent)}
+.title-opt.selected{border-color:var(--accent);background:rgba(79,143,255,.08)}
+.title-opt input[type="checkbox"]{width:auto;accent-color:var(--accent);transform:scale(1.2);cursor:pointer}
+.title-opt .title-text{flex:1}
+
+.editor-toolbar{display:flex;gap:6px;padding:8px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;flex-wrap:wrap}
+.editor-toolbar button{background:transparent;color:var(--text2);padding:6px 10px;border-radius:4px;font-size:.85rem}
+.editor-toolbar button:hover{background:rgba(79,143,255,.1);color:var(--text)}
+.editor-area{min-height:400px;background:var(--card2);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:20px;color:var(--text);line-height:1.7;font-size:.95rem;outline:none;overflow-y:auto}
+.editor-area h2{color:var(--accent);font-size:1.2rem;margin:20px 0 10px}
+.editor-area a{color:var(--green)}
+.editor-area ul,.editor-area ol{padding-left:24px;margin:10px 0}
+.editor-area li{margin:4px 0}
+
+.acc-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--card2)}
+.acc-item .acc-info{flex:1}
+.acc-item .acc-plat{font-weight:600;color:var(--text)}
+.acc-item .acc-label{font-size:.8rem;color:var(--text2)}
+
+.chart-bar{display:flex;align-items:end;gap:4px;height:120px;padding:10px 0}
+.chart-bar .bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:4px;transition:height .3s}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.show{opacity:1;pointer-events:auto}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:30px;width:90%;max-width:480px}
+.modal h3{margin-bottom:16px}
+.modal .field{margin-bottom:14px}
+.modal .field label{display:block;font-size:.8rem;color:var(--text2);margin-bottom:4px;font-weight:600}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+.flex{display:flex;align-items:center;gap:10px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.mt-20{margin-top:20px}
+.mb-10{margin-bottom:10px}
+.hidden{display:none!important}
+.loading{text-align:center;padding:40px;color:var(--text3)}
+.loading::after{content:'';display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-left:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);padding:14px 24px;border-radius:var(--radius);font-size:.9rem;z-index:200;transform:translateY(100px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--green)}.toast.error{border-color:var(--red)}
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:.9rem}
+
+.step-nav{display:flex;justify-content:space-between;margin-top:24px}
+.step-nav .left{display:flex;gap:10px}
+.step-nav .right{display:flex;gap:10px}
+
+.custom-title-add{display:flex;gap:10px;margin-top:12px;align-items:center}
+.custom-title-add input{flex:1}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.field-row{grid-template-columns:1fr}}
+
+@media(max-width:768px){
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;padding:10px;overflow-x:auto}
+  .sidebar .logo{padding:0 10px 0 0;border:none;margin:0}
+  .sidebar nav{display:flex;padding:0}
+  .sidebar nav a{padding:8px 14px;white-space:nowrap}
+  .sidebar .user-section{display:none}
+  .main{margin-left:0;padding:16px}
+  .app{flex-direction:column}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREENS -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-box">
+    <div id="loginForm">
+      <h1>🔗 Link Builder</h1>
+      <p class="sub">Web 2.0 Tier Link Building Platform</p>
+      <div id="loginError" class="error hidden"></div>
+      <div class="field"><label>Username</label><input id="loginUser" type="text" placeholder="Enter username" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password"></div>
+      <button class="btn" style="width:100%;padding:12px" onclick="doLogin()">Sign In</button>
+      <div class="switch">Don't have an account? <a onclick="showRegister()">Register</a></div>
+    </div>
+    <div id="registerForm" class="hidden">
+      <h1>🔗 Create Account</h1>
+      <p class="sub">Set up your website workspace</p>
+      <div id="regError" class="error hidden"></div>
+      <div class="field"><label>Username</label><input id="regUser" type="text" placeholder="Choose a username" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="regPass" type="password" placeholder="Min 6 characters" autocomplete="new-password"></div>
+      <div class="field"><label>Website Name</label><input id="regSiteName" type="text" placeholder="My Awesome Site"></div>
+      <div class="field"><label>Website URL</label><input id="regSiteUrl" type="url" placeholder="https://example.com"></div>
+      <button class="btn" style="width:100%;padding:12px" onclick="doRegister()">Create Account</button>
+      <div class="switch">Already have an account? <a onclick="showLogin()">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="app hidden">
+  <div class="sidebar">
+    <div class="logo">
+      <h2>🔗 Link Builder</h2>
+      <div class="site" id="sidebarSite"></div>
+    </div>
+    <nav>
+      <a class="active" data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</a>
+      <a data-page="builder" onclick="showPage('builder')">🏗️ Builder</a>
+      <a data-page="links" onclick="showPage('links')">🔗 Link Tracker</a>
+      <!-- Accounts managed in Builder platform selection -->
+      <a data-page="settings" onclick="showPage('settings')">⚙️ Settings</a>
+    </nav>
+    <div class="user-section">
+      Signed in as<br><span class="username" id="sidebarUser"></span>
+      <br><a onclick="doLogout()" style="font-size:.8rem;color:var(--red);cursor:pointer">Sign Out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard">
+      <h1>Dashboard</h1>
+      <p class="page-sub">Overview of your link building activity</p>
+      <div class="stat-grid" id="statsGrid"></div>
+      <div class="card">
+        <h3>Activity (Last 30 Days)</h3>
+        <div class="chart-bar" id="activityChart"></div>
+      </div>
+      <div class="card">
+        <h3>Links by Platform</h3>
+        <div id="platformBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- BUILDER -->
+    <div id="page-builder" class="hidden">
+      <h1>Link Builder</h1>
+      <p class="page-sub">Create and publish Web 2.0 tier links</p>
+
+      <div class="stepper" id="builderStepper">
+        <div class="step active" data-s="1"><span class="snum">1</span>Platform</div>
+        <div class="step" data-s="2"><span class="snum">2</span>Keyword & Titles</div>
+        <div class="step" data-s="3"><span class="snum">3</span>Edit & Publish</div>
+      </div>
+
+      <!-- Step 1: Platform Selection -->
+      <div id="bStep1" class="card">
+        <h3>Select Web 2.0 Platform</h3>
+
+        <!-- Tier 1 -->
+        <div style="margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:var(--accent);color:#fff;padding:3px 10px;border-radius:6px;font-size:.75rem;font-weight:700">TIER 1</span>
+            <span style="font-size:.85rem;color:var(--text2)">High Authority Platforms</span>
+          </div>
+          <div class="plat-grid" id="tier1Grid"></div>
+        </div>
+
+        <hr style="border-color:var(--border);margin:16px 0">
+
+        <!-- Tier 2 -->
+        <div style="margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:var(--green);color:#000;padding:3px 10px;border-radius:6px;font-size:.75rem;font-weight:700">TIER 2</span>
+            <span style="font-size:.85rem;color:var(--text2)">Supporting Platforms</span>
+          </div>
+          <div class="plat-grid" id="tier2Grid"></div>
+        </div>
+
+        <!-- Hidden inputs to store values -->
+        <input type="hidden" id="customPlatform">
+        <input type="hidden" id="platformLoginId">
+        <input type="hidden" id="platformLoginPass">
+        <div class="step-nav">
+          <div class="left"></div>
+          <div class="right"><button class="btn" onclick="stepTo(2)">Next →</button></div>
+        </div>
+      </div>
+
+      <!-- Platform Credentials Popup -->
+      <div class="modal-bg" id="platformCredsModal">
+        <div class="modal">
+          <h3 id="platModalTitle" style="margin-bottom:16px">Platform Credentials</h3>
+          <div id="platModalCustomFields" class="hidden">
+            <div class="field" style="margin-bottom:12px">
+              <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600">Platform Name</label>
+              <input id="platModalName" placeholder="e.g. Bloglovin, MyBlog">
+            </div>
+            <div class="field" style="margin-bottom:12px">
+              <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600">Platform URL</label>
+              <input id="platModalUrl" placeholder="e.g. https://www.bloglovin.com">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600">Username / Email</label>
+            <input id="platModalUsername" placeholder="username or email@example.com">
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600">Password</label>
+            <input id="platModalPassword" type="password" placeholder="platform password">
+          </div>
+          <div class="actions">
+            <button class="btn-outline" onclick="closeModal('platformCredsModal')">Cancel</button>
+            <button class="btn" onclick="savePlatformCreds()">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Keyword Research & Title Selection -->
+      <div id="bStep2" class="card hidden">
+        <h3>Keyword Research</h3>
+        <div class="field mb-10">
+          <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Enter your target keyword</label>
+          <div class="flex"><input id="keywordInput" placeholder="e.g. best AI tools for marketing"><button class="btn" onclick="doSearch()">Search</button></div>
+        </div>
+        <div id="searchLoading" class="loading hidden">Searching top results via SearXNG</div>
+        <div id="searchResults"></div>
+
+        <!-- Title Generation Section -->
+        <div id="titleSection" class="hidden mt-20">
+          <hr style="border-color:var(--border);margin:20px 0">
+          <h3>Select Article Titles</h3>
+          <div id="titlesLoading" class="loading hidden">Generating titles with AI</div>
+          <div id="titlesList"></div>
+          <div class="custom-title-add" id="customTitleArea">
+            <input id="customTitleInput" placeholder="Add a custom title...">
+            <button class="btn-outline btn-sm" onclick="addCustomTitle()">+ Add</button>
+          </div>
+          <div class="flex mt-20">
+            <button class="btn-outline btn-sm" onclick="regenerateTitles()">🔄 Regenerate</button>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <div class="left"><button class="btn-outline" onclick="stepTo(1)">← Back</button></div>
+          <div class="right"><button class="btn" id="step2NextBtn" onclick="stepTo(3)" disabled>Next →</button></div>
+        </div>
+      </div>
+
+      <!-- Step 3: Edit & Publish Article -->
+      <div id="bStep3" class="card hidden">
+        <h3>Edit & Publish Article</h3>
+
+        <div class="field-row mb-10">
+          <div class="field">
+            <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Word Count</label>
+            <input id="wordCountInput" type="number" value="800" min="200" max="5000" placeholder="800">
+          </div>
+          <div class="field">
+            <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Selected Title</label>
+            <select id="selectedTitleSelect"></select>
+          </div>
+        </div>
+        <div class="field-row mb-10">
+          <div class="field">
+            <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Anchor Text</label>
+            <input id="anchorTextInput" placeholder="e.g. best AI writing tool">
+          </div>
+          <div class="field">
+            <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Link URL</label>
+            <input id="linkUrlInput" placeholder="https://yoursite.com/page">
+          </div>
+        </div>
+
+        <hr style="border-color:var(--border);margin:16px 0">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:.85rem;font-weight:600;color:var(--text)">📊 SERP Preview & Thumbnail</span>
+        </div>
+        <div class="field mb-10">
+          <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">SERP Title <span style="color:var(--text3);font-weight:400">(max 60 chars)</span></label>
+          <div style="display:flex;gap:8px">
+            <input id="serpTitle" placeholder="SEO title for search results" maxlength="70" oninput="updateSerpPreview()" style="flex:1">
+            <button class="btn-outline btn-sm" onclick="generateSerpTitle()" id="genSerpTitleBtn" style="white-space:nowrap">🤖 Generate</button>
+          </div>
+          <div style="font-size:.75rem;color:var(--text3);margin-top:4px"><span id="serpTitleCount">0</span>/60 chars</div>
+        </div>
+        <div class="field mb-10">
+          <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Meta Description <span style="color:var(--text3);font-weight:400">(max 160 chars)</span></label>
+          <div style="display:flex;gap:8px;align-items:flex-start">
+            <textarea id="serpDescription" placeholder="Brief description for search engine results" maxlength="170" rows="2" style="resize:vertical;flex:1" oninput="updateSerpPreview()"></textarea>
+            <button class="btn-outline btn-sm" onclick="generateSerpDescription()" id="genSerpDescBtn" style="white-space:nowrap;margin-top:2px">🤖 Generate</button>
+          </div>
+          <div style="font-size:.75rem;color:var(--text3);margin-top:4px"><span id="serpDescCount">0</span>/160 chars</div>
+        </div>
+        <div class="field mb-10">
+          <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Blog Thumbnail Image</label>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div>
+              <input type="file" id="thumbnailFile" accept="image/*" onchange="previewThumbnail(this)" style="font-size:.85rem;margin-bottom:8px">
+              <input id="thumbnailUrl" placeholder="Or paste image URL" oninput="previewThumbnailUrl(this.value)" style="font-size:.85rem">
+            </div>
+            <div id="thumbnailPreview" style="width:120px;height:80px;border-radius:8px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;background:var(--card2)">
+              <span style="font-size:.7rem;color:var(--text3)">No image</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SERP Preview -->
+        <div id="serpPreviewBox" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px">
+          <div style="font-size:.7rem;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Google SERP Preview</div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="flex:1">
+              <div id="serpPreviewTitle" style="font-size:1rem;color:#8ab4f8;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Your SERP Title</div>
+              <div id="serpPreviewUrl" style="font-size:.8rem;color:#bdc1c6;margin-bottom:4px">yoursite.com › article</div>
+              <div id="serpPreviewDesc" style="font-size:.85rem;color:#bdc1c6;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Your meta description will appear here...</div>
+            </div>
+            <div id="serpPreviewThumb" style="width:92px;height:92px;border-radius:8px;overflow:hidden;flex-shrink:0;display:none">
+              <img id="serpPreviewThumbImg" style="width:100%;height:100%;object-fit:cover">
+            </div>
+          </div>
+        </div>
+        <hr style="border-color:var(--border);margin:16px 0">
+
+        <div style="margin-bottom:16px">
+          <button class="btn" onclick="generateArticle()">🤖 Generate Article</button>
+        </div>
+
+        <div id="articleLoading" class="loading hidden">Generating article with AI — this may take a minute</div>
+
+        <div id="articleEditor" class="hidden">
+          <div class="flex-between mb-10">
+            <div>
+              <strong id="articleTitle" style="font-size:1.1rem"></strong>
+              <div style="font-size:.8rem;color:var(--text2);margin-top:2px"><span id="articleWordCount"></span> words · <span id="articleLinkCount"></span> links</div>
+            </div>
+          </div>
+          <div class="editor-toolbar">
+            <button onclick="editorCmd('bold')" title="Bold"><b>B</b></button>
+            <button onclick="editorCmd('italic')" title="Italic"><i>I</i></button>
+            <button onclick="editorCmd('underline')" title="Underline"><u>U</u></button>
+            <button onclick="editorCmd('insertUnorderedList')" title="Bullet List">• List</button>
+            <button onclick="editorCmd('insertOrderedList')" title="Numbered List">1. List</button>
+            <button onclick="editorInsertLink()" title="Insert Link">🔗 Link</button>
+            <button onclick="editorInsertImage()" title="Insert Image">🖼️ Image</button>
+            <button onclick="copyArticleHtml()" title="Copy HTML">📋 Copy HTML</button>
+          </div>
+          <div class="editor-area" id="editorContent" contenteditable="true"></div>
+        </div>
+
+        <div id="publishResult" class="hidden mt-20"></div>
+
+        <div class="step-nav">
+          <div class="left"><button class="btn-outline" onclick="stepTo(2)">← Back</button></div>
+          <div class="right">
+            <button class="btn-outline" onclick="copyArticleHtml()">📋 Copy HTML</button>
+            <button class="btn-green" onclick="publishArticle()" style="padding:10px 28px">🚀 Publish</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINKS -->
+    <div id="page-links" class="hidden">
+      <div class="flex-between">
+        <div><h1>Link Tracker</h1><p class="page-sub">All your published Web 2.0 links</p></div>
+        <div class="flex">
+          <button class="btn-outline btn-sm" onclick="checkAllLinks()">🔍 Check All</button>
+          <button class="btn-outline btn-sm" onclick="exportLinks()">📥 Export CSV</button>
+          <button class="btn btn-sm" onclick="showAddLinkModal()">+ Add Link</button>
+        </div>
+      </div>
+      <div class="card">
+        <table class="tbl">
+          <thead><tr><th>Platform</th><th>URL</th><th>Keyword</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody id="linksTable"></tbody>
+        </table>
+        <div id="linksEmpty" class="empty hidden">No tracked links yet. Build your first link!</div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS -->
+    <div id="page-accounts" class="hidden">
+      <div class="flex-between">
+        <div><h1>Platform Accounts</h1><p class="page-sub">Manage your Web 2.0 platform credentials</p></div>
+        <button class="btn btn-sm" onclick="showAddAccountModal()">+ Add Account</button>
+      </div>
+      <div class="card">
+        <div id="accountsList"></div>
+        <div id="accountsEmpty" class="empty hidden">No accounts saved. Add your first platform account.</div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="hidden">
+      <h1>Settings</h1>
+      <p class="page-sub">Update your workspace settings</p>
+      <div class="card">
+        <h3>Website Details</h3>
+        <div class="field mb-10"><label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Website Name</label><input id="settingsName"></div>
+        <div class="field mb-10"><label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Website URL</label><input id="settingsUrl"></div>
+        <button class="btn" onclick="saveSettings()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="addAccountModal">
+  <div class="modal">
+    <h3>Add Platform Account</h3>
+    <div class="field"><label>Platform</label>
+      <select id="accPlatform">
+        <option>WordPress.com</option><option>Medium</option><option>Blogger</option>
+        <option>LinkedIn</option><option>Tumblr</option><option>Weebly</option>
+        <option>Wix</option><option>Strikingly</option><option>LiveJournal</option>
+        <option>GitHub Pages</option><option>Google Sites</option><option>Telegraph</option><option>Bloglovin</option>
+        <option>Custom</option>
+      </select>
+    </div>
+    <div class="field"><label>Label / Email</label><input id="accLabel" placeholder="e.g. my-medium-account"></div>
+    <div class="field"><label>API Key / Token / Credentials</label><textarea id="accCredential" rows="3" placeholder="Paste credentials here"></textarea></div>
+    <div class="actions">
+      <button class="btn-outline btn-sm" onclick="closeModal('addAccountModal')">Cancel</button>
+      <button class="btn btn-sm" onclick="saveAccount()">Save Account</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="addLinkModal">
+  <div class="modal">
+    <h3>Add Link Manually</h3>
+    <div class="field"><label>Platform</label><input id="linkPlatform" placeholder="e.g. Medium"></div>
+    <div class="field"><label>URL</label><input id="linkUrl" placeholder="https://..."></div>
+    <div class="field"><label>Keyword</label><input id="linkKeyword" placeholder="target keyword"></div>
+    <div class="field"><label>Anchor Text</label><input id="linkAnchor" placeholder="anchor text used"></div>
+    <div class="actions">
+      <button class="btn-outline btn-sm" onclick="closeModal('addLinkModal')">Cancel</button>
+      <button class="btn btn-sm" onclick="saveLink()">Add Link</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+let currentUser = null;
+let builderState = {
+  step: 1,
+  platform: '',
+  platformLoginId: '',
+  platformLoginPass: '',
+  keyword: '',
+  serpResults: [],
+  selectedTitles: [],
+  allTitles: [],
+  articleHtml: ''
+};
+
+const TIER1_PLATFORMS = [
+  {name:'WordPress.com',icon:'📝'},{name:'Medium',icon:'✍️'},{name:'LinkedIn',icon:'💼'},
+  {name:'Blogger',icon:'📰'},{name:'GitHub Pages',icon:'🐙'},{name:'Google Sites',icon:'🌐'},
+  {name:'Tumblr',icon:'🔮'},{name:'Weebly',icon:'🕸️'}
+];
+const TIER2_PLATFORMS = [
+  {name:'Wix',icon:'✨'},{name:'Strikingly',icon:'⚡'},{name:'LiveJournal',icon:'📓'},
+  {name:'Telegraph',icon:'📡'},{name:'Bloglovin',icon:'💖'},{name:'Jimdo',icon:'🏠'},
+  {name:'Site123',icon:'🔢'},{name:'Penzu',icon:'📖'}
+];
+// Combined for backward compat
+const PLATFORMS = [...TIER1_PLATFORMS, ...TIER2_PLATFORMS];
+
+// ─── API Helper ────────────────────────────────────────────────────────────
+async function api(url, opts={}){
+  const r = await fetch(url, {
+    method: opts.method||'GET',
+    headers: opts.body ? {'Content-Type':'application/json'} : {},
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    credentials: 'include'
+  });
+  if(r.status===401){ showAuth(); throw new Error('Unauthorized'); }
+  const ct = r.headers.get('content-type')||'';
+  if(ct.includes('text/csv')) return r;
+  return r.json();
+}
+
+// ─── Auth ──────────────────────────────────────────────────────────────────
+function showAuth(){ document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); }
+function showApp(){ document.getElementById('authScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden'); }
+function showLogin(){ document.getElementById('loginForm').classList.remove('hidden'); document.getElementById('registerForm').classList.add('hidden'); }
+function showRegister(){ document.getElementById('loginForm').classList.add('hidden'); document.getElementById('registerForm').classList.remove('hidden'); }
+
+async function doLogin(){
+  const u=document.getElementById('loginUser').value.trim(), p=document.getElementById('loginPass').value;
+  if(!u||!p){ showError('loginError','Please fill in all fields'); return; }
+  try{
+    const d = await api('/api/auth/login',{method:'POST',body:{username:u,password:p}});
+    if(d.error){ showError('loginError',d.error); return; }
+    currentUser=d.user; enterApp();
+  }catch(e){ showError('loginError','Login failed'); }
+}
+
+async function doRegister(){
+  const u=document.getElementById('regUser').value.trim(), p=document.getElementById('regPass').value,
+        n=document.getElementById('regSiteName').value.trim(), url=document.getElementById('regSiteUrl').value.trim();
+  if(!u||!p||!n||!url){ showError('regError','Please fill in all fields'); return; }
+  try{
+    const d = await api('/api/auth/register',{method:'POST',body:{username:u,password:p,website_name:n,website_url:url}});
+    if(d.error){ showError('regError',d.error); return; }
+    currentUser=d.user; enterApp();
+  }catch(e){ showError('regError','Registration failed'); }
+}
+
+async function doLogout(){ await api('/api/auth/logout',{method:'POST'}); currentUser=null; showAuth(); }
+
+function showError(id,msg){ const el=document.getElementById(id); el.textContent=msg; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'),4000); }
+
+function enterApp(){
+  showApp();
+  document.getElementById('sidebarUser').textContent=currentUser.username;
+  document.getElementById('sidebarSite').textContent=currentUser.website_name+' · '+currentUser.website_url.replace(/https?:\/\//,'');
+  document.getElementById('settingsName').value=currentUser.website_name;
+  document.getElementById('settingsUrl').value=currentUser.website_url;
+  initPlatformGrid();
+  showPage('dashboard');
+}
+
+// ─── Pages ─────────────────────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('[id^="page-"]').forEach(el=>el.classList.add('hidden'));
+  document.getElementById('page-'+p).classList.remove('hidden');
+  document.querySelectorAll('.sidebar nav a').forEach(a=>{a.classList.toggle('active',a.dataset.page===p)});
+  if(p==='dashboard') loadDashboard();
+  if(p==='links') loadLinks();
+  if(p==='accounts') loadAccounts();
+}
+
+// ─── Dashboard ─────────────────────────────────────────────────────────────
+async function loadDashboard(){
+  const d = await api('/api/stats');
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="num">${d.total_links}</div><div class="label">Total Links</div></div>
+    <div class="stat-card green"><div class="num">${d.live_links}</div><div class="label">Live Links</div></div>
+    <div class="stat-card red"><div class="num">${d.dead_links}</div><div class="label">Dead Links</div></div>
+    <div class="stat-card yellow"><div class="num">${d.total_articles}</div><div class="label">Articles</div></div>`;
+  const chart=document.getElementById('activityChart');
+  if(d.daily_activity.length){
+    const max=Math.max(...d.daily_activity.map(x=>x.c),1);
+    chart.innerHTML=d.daily_activity.map(x=>`<div class="bar" style="height:${(x.c/max)*100}%" title="${x.d}: ${x.c} links"></div>`).join('');
+  } else { chart.innerHTML='<div class="empty" style="width:100%">No activity yet</div>'; }
+  const pb=document.getElementById('platformBreakdown');
+  if(d.by_platform.length){
+    const total=d.by_platform.reduce((s,x)=>s+x.c,0);
+    pb.innerHTML=d.by_platform.map(x=>{
+      const pct=Math.round(x.c/total*100);
+      return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="width:100px;font-size:.85rem">${x.platform||'Unknown'}</span>
+        <div style="flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:var(--accent);border-radius:4px"></div>
+        </div>
+        <span style="font-size:.8rem;color:var(--text2)">${x.c} (${pct}%)</span></div>`;
+    }).join('');
+  } else { pb.innerHTML='<div class="empty">No links yet</div>'; }
+}
+
+// ─── Builder ───────────────────────────────────────────────────────────────
+async function initPlatformGrid(){
+  builderState._customTier1 = [];
+  builderState._customTier2 = [];
+  
+  // Load custom platform tiers from localStorage
+  const savedTiers = JSON.parse(localStorage.getItem('customPlatformTiers')||'{}');
+  
+  try{
+    const d = await api('/api/accounts');
+    const accs = d.accounts || [];
+    const builtInNames = PLATFORMS.map(p=>p.name.toLowerCase());
+    accs.forEach(a=>{
+      const pName = a.platform;
+      if(!builtInNames.includes(pName.toLowerCase())){
+        const tier = savedTiers[pName.toLowerCase()] || 2;
+        const list = tier===1 ? builderState._customTier1 : builderState._customTier2;
+        if(!list.find(c=>c.name.toLowerCase()===pName.toLowerCase())){
+          list.push({name:pName, icon:'🌐'});
+        }
+      }
+    });
+  }catch(e){}
+  rebuildPlatformGrid();
+}
+
+let _selectedPlatEl = null;
+
+function selectPlatform(el, name){
+  document.querySelectorAll('.plat-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  _selectedPlatEl = el;
+  builderState.platform = name;
+  loadSavedCredsForPlatform(name);
+}
+
+async function loadSavedCredsForPlatform(platform){
+  try{
+    const d = await api('/api/accounts');
+    const accs = (d.accounts||[]).filter(a=>a.platform.toLowerCase()===platform.toLowerCase());
+    if(accs.length){
+      const d2 = await api('/api/accounts/'+accs[0].id);
+      if(d2.account){
+        const cred = d2.account.credential||'';
+        const parts = cred.split(':');
+        if(parts.length>=2){
+          document.getElementById('platformLoginId').value = parts[0];
+          document.getElementById('platformLoginPass').value = parts.slice(1).join(':');
+        } else {
+          document.getElementById('platformLoginId').value = cred;
+          document.getElementById('platformLoginPass').value = '';
+        }
+        return;
+      }
+    }
+    document.getElementById('platformLoginId').value = '';
+    document.getElementById('platformLoginPass').value = '';
+  }catch(e){}
+}
+
+function openEditModal(name, ev){
+  ev.stopPropagation();
+  builderState._pendingPlatform = name;
+  builderState._pendingCustom = false;
+  document.getElementById('platModalTitle').textContent = 'Edit ' + name;
+  document.getElementById('platModalCustomFields').classList.add('hidden');
+  // Pre-fill from hidden inputs if same platform
+  if(builderState.platform === name){
+    document.getElementById('platModalUsername').value = document.getElementById('platformLoginId').value;
+    document.getElementById('platModalPassword').value = document.getElementById('platformLoginPass').value;
+  } else {
+    document.getElementById('platModalUsername').value = '';
+    document.getElementById('platModalPassword').value = '';
+  }
+  // Try loading saved creds
+  (async()=>{
+    try{
+      const d = await api('/api/accounts');
+      const accs = (d.accounts||[]).filter(a=>a.platform.toLowerCase()===name.toLowerCase());
+      if(accs.length){
+        const d2 = await api('/api/accounts/'+accs[0].id);
+        if(d2.account){
+          const cred = d2.account.credential||'';
+          const parts = cred.split(':');
+          document.getElementById('platModalUsername').value = parts.length>=2 ? parts[0] : cred;
+          document.getElementById('platModalPassword').value = parts.length>=2 ? parts.slice(1).join(':') : '';
+        }
+      }
+    }catch(e){}
+  })();
+  document.getElementById('platformCredsModal').classList.add('show');
+}
+
+function openAddPlatformModal(tier){
+  builderState._pendingTier = tier;
+  builderState._pendingCustom = true;
+  document.getElementById('platModalTitle').textContent = 'Add Platform';
+  document.getElementById('platModalCustomFields').classList.remove('hidden');
+  document.getElementById('platModalName').value = '';
+  document.getElementById('platModalUrl').value = '';
+  document.getElementById('platModalUsername').value = '';
+  document.getElementById('platModalPassword').value = '';
+  document.getElementById('platformCredsModal').classList.add('show');
+}
+
+async function savePlatformCreds(){
+  let platName;
+  if(builderState._pendingCustom){
+    platName = document.getElementById('platModalName').value.trim();
+    if(!platName){ toast('Enter platform name','error'); return; }
+  } else {
+    platName = builderState._pendingPlatform;
+  }
+  const username = document.getElementById('platModalUsername').value.trim();
+  const password = document.getElementById('platModalPassword').value;
+
+  if(username && password){
+    const credential = username + ':' + password;
+    await api('/api/accounts',{method:'POST',body:{platform:platName,label:username,credential}});
+  }
+
+  // If custom, add card
+  if(builderState._pendingCustom){
+    const platUrl = document.getElementById('platModalUrl').value.trim();
+    const existingNames = PLATFORMS.map(p=>p.name.toLowerCase());
+    if(!existingNames.includes(platName.toLowerCase())){
+      const tier = builderState._pendingTier || 2;
+      const list = tier===1 ? builderState._customTier1 : builderState._customTier2;
+      if(!list.find(c=>c.name.toLowerCase()===platName.toLowerCase())){
+        list.push({name:platName, icon:'🌐'});
+      }
+      const savedTiers = JSON.parse(localStorage.getItem('customPlatformTiers')||'{}');
+      savedTiers[platName.toLowerCase()] = tier;
+      localStorage.setItem('customPlatformTiers', JSON.stringify(savedTiers));
+    }
+    if(platUrl) document.getElementById('customPlatform').value = platUrl;
+    rebuildPlatformGrid();
+    // Auto-select the new platform
+    setTimeout(()=>{
+      document.querySelectorAll('.plat-card').forEach(c=>{
+        if(c.dataset.name === platName){ selectPlatform(c, platName); }
+      });
+    },50);
+  }
+
+  // Update hidden fields if editing the currently selected platform
+  if(builderState.platform === platName){
+    document.getElementById('platformLoginId').value = username;
+    document.getElementById('platformLoginPass').value = password;
+  }
+
+  closeModal('platformCredsModal');
+  toast('Credentials saved','success');
+}
+
+function rebuildPlatformGrid(){
+  function renderGrid(builtIn, custom, targetId, tierNum){
+    const all = [...builtIn];
+    (custom||[]).forEach(cp=>{
+      if(!all.find(p=>p.name.toLowerCase()===cp.name.toLowerCase())) all.push(cp);
+    });
+    document.getElementById(targetId).innerHTML = all.map(p=>
+      `<div class="plat-card${builderState.platform===p.name?' selected':''}" data-name="${esc(p.name)}" onclick="selectPlatform(this,'${p.name}')">
+        <span class="edit-btn" onclick="openEditModal('${p.name}',event)">✏️</span>
+        <span class="check-badge">✓</span>
+        <div class="icon">${p.icon}</div>${p.name}</div>`
+    ).join('') + `<div class="plat-card" onclick="openAddPlatformModal(${tierNum})" style="border-style:dashed"><div class="icon">➕</div>Add Platform</div>`;
+  }
+  renderGrid(TIER1_PLATFORMS, builderState._customTier1, 'tier1Grid', 1);
+  renderGrid(TIER2_PLATFORMS, builderState._customTier2, 'tier2Grid', 2);
+}
+
+function stepTo(n){
+  if(n===2){
+    const custom=document.getElementById('customPlatform').value.trim();
+    if(custom) builderState.platform=custom;
+    if(!builderState.platform){ toast('Select a platform first','error'); return; }
+    builderState.platformLoginId = document.getElementById('platformLoginId').value.trim();
+    builderState.platformLoginPass = document.getElementById('platformLoginPass').value;
+  }
+  if(n===3){
+    if(!builderState.selectedTitles.length){ toast('Select at least one title','error'); return; }
+    // Populate title select
+    const sel = document.getElementById('selectedTitleSelect');
+    sel.innerHTML = builderState.selectedTitles.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+  }
+
+  builderState.step=n;
+  for(let i=1;i<=3;i++){
+    document.getElementById('bStep'+i).classList.toggle('hidden',i!==n);
+    const s=document.querySelector(`.step[data-s="${i}"]`);
+    s.classList.remove('active','done');
+    if(i<n) s.classList.add('done');
+    if(i===n) s.classList.add('active');
+  }
+}
+
+// ─── Step 2: Search & Title Generation ─────────────────────────────────────
+async function doSearch(){
+  const kw=document.getElementById('keywordInput').value.trim();
+  if(!kw){ toast('Enter a keyword','error'); return; }
+  builderState.keyword=kw;
+  document.getElementById('searchLoading').classList.remove('hidden');
+  document.getElementById('searchResults').innerHTML='';
+  document.getElementById('titleSection').classList.add('hidden');
+  try{
+    const d=await api('/api/search',{method:'POST',body:{keyword:kw}});
+    builderState.serpResults=d.results||[];
+    document.getElementById('searchResults').innerHTML=
+      `<div style="margin-bottom:8px;font-size:.85rem;color:var(--text2)">Found ${d.results.length} results</div>` +
+      (d.results.map((r,i)=>
+        `<div class="result-item"><div class="r-title">${i+1}. ${esc(r.title)}</div><div class="r-url">${esc(r.url)}</div><div class="r-snip">${esc(r.snippet)}</div></div>`
+      ).join('')||'<div class="empty">No results found</div>');
+
+    if(d.results.length){
+      document.getElementById('titleSection').classList.remove('hidden');
+      await generateTitles();
+    }
+  }catch(e){ toast('Search failed','error'); }
+  document.getElementById('searchLoading').classList.add('hidden');
+}
+
+async function generateTitles(){
+  document.getElementById('titlesLoading').classList.remove('hidden');
+  document.getElementById('titlesList').innerHTML='';
+  builderState.selectedTitles = [];
+  updateStep2NextBtn();
+  try{
+    const d=await api('/api/generate-titles',{method:'POST',body:{
+      keyword: builderState.keyword,
+      serp_results: builderState.serpResults
+    }});
+    builderState.allTitles = d.titles || [];
+    renderTitles();
+  }catch(e){ toast('Title generation failed','error'); }
+  document.getElementById('titlesLoading').classList.add('hidden');
+}
+
+function renderTitles(){
+  const list = document.getElementById('titlesList');
+  list.innerHTML = builderState.allTitles.map((t, i) => {
+    const checked = builderState.selectedTitles.includes(t) ? 'checked' : '';
+    return `<div class="title-opt ${checked ? 'selected' : ''}" onclick="toggleTitle(${i}, this)">
+      <input type="checkbox" ${checked} onclick="event.stopPropagation(); toggleTitle(${i}, this.parentElement)">
+      <div class="title-text"><strong>${esc(t)}</strong></div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTitle(idx, el){
+  const title = builderState.allTitles[idx];
+  const pos = builderState.selectedTitles.indexOf(title);
+  if(pos >= 0){
+    builderState.selectedTitles.splice(pos, 1);
+  } else {
+    builderState.selectedTitles.push(title);
+  }
+  renderTitles();
+  updateStep2NextBtn();
+}
+
+function updateStep2NextBtn(){
+  document.getElementById('step2NextBtn').disabled = builderState.selectedTitles.length === 0;
+}
+
+function addCustomTitle(){
+  const input = document.getElementById('customTitleInput');
+  const title = input.value.trim();
+  if(!title){ toast('Enter a title','error'); return; }
+  builderState.allTitles.push(title);
+  builderState.selectedTitles.push(title);
+  renderTitles();
+  updateStep2NextBtn();
+  input.value = '';
+  toast('Custom title added','success');
+}
+
+function regenerateTitles(){ generateTitles(); }
+
+// ─── Step 3: Article Generation ────────────────────────────────────────────
+async function generateArticle(){
+  const titleSelect = document.getElementById('selectedTitleSelect');
+  const selectedTitle = builderState.selectedTitles[titleSelect.value] || builderState.selectedTitles[0];
+  const wordCount = parseInt(document.getElementById('wordCountInput').value) || 800;
+  const anchorText = document.getElementById('anchorTextInput').value.trim();
+  const linkUrl = document.getElementById('linkUrlInput').value.trim();
+
+  document.getElementById('articleLoading').classList.remove('hidden');
+  document.getElementById('articleEditor').classList.add('hidden');
+  document.getElementById('publishResult').classList.add('hidden');
+
+  try{
+    const d = await api('/api/generate-article',{method:'POST',body:{
+      title: selectedTitle,
+      keyword: builderState.keyword,
+      word_count: wordCount,
+      anchor_text: anchorText,
+      link_url: linkUrl,
+      serp_results: builderState.serpResults
+    }});
+    if(d.error){ toast(d.error,'error'); document.getElementById('articleLoading').classList.add('hidden'); return; }
+    builderState.articleHtml = d.html;
+    document.getElementById('articleTitle').textContent = d.title;
+    document.getElementById('articleWordCount').textContent = d.word_count;
+    document.getElementById('articleLinkCount').textContent = d.link_count;
+    document.getElementById('editorContent').innerHTML = d.html;
+    document.getElementById('articleEditor').classList.remove('hidden');
+    // Auto-fill SERP title if empty
+    if(!document.getElementById('serpTitle').value){
+      document.getElementById('serpTitle').value = d.title;
+      updateSerpPreview();
+    }
+  }catch(e){ toast('Article generation failed','error'); }
+  document.getElementById('articleLoading').classList.add('hidden');
+}
+
+function editorCmd(cmd){ document.execCommand(cmd,false,null); }
+function editorInsertLink(){ const url=prompt('Enter URL:'); if(url) document.execCommand('createLink',false,url); }
+
+async function generateSerpTitle(){
+  const titleSelect = document.getElementById('selectedTitleSelect');
+  const articleTitle = builderState.selectedTitles[titleSelect.value] || builderState.selectedTitles[0] || '';
+  if(!articleTitle){ toast('Generate an article first','error'); return; }
+  const btn = document.getElementById('genSerpTitleBtn');
+  btn.textContent = '⏳...'; btn.disabled = true;
+  try{
+    const d = await api('/api/generate-serp',{method:'POST',body:{title:articleTitle,keyword:builderState.keyword,field:'title'}});
+    if(d.text){
+      document.getElementById('serpTitle').value = d.text;
+      document.getElementById('serpTitleCount').textContent = d.text.length;
+      updateSerpPreview();
+      toast('SERP title generated','success');
+    } else { toast(d.error||'Failed','error'); }
+  }catch(e){ toast('Generation failed','error'); }
+  btn.textContent = '🤖 Generate'; btn.disabled = false;
+}
+
+async function generateSerpDescription(){
+  const titleSelect = document.getElementById('selectedTitleSelect');
+  const articleTitle = builderState.selectedTitles[titleSelect.value] || builderState.selectedTitles[0] || '';
+  if(!articleTitle){ toast('Generate an article first','error'); return; }
+  const btn = document.getElementById('genSerpDescBtn');
+  btn.textContent = '⏳...'; btn.disabled = true;
+  try{
+    const d = await api('/api/generate-serp',{method:'POST',body:{title:articleTitle,keyword:builderState.keyword,field:'description'}});
+    if(d.text){
+      document.getElementById('serpDescription').value = d.text;
+      document.getElementById('serpDescCount').textContent = d.text.length;
+      updateSerpPreview();
+      toast('Meta description generated','success');
+    } else { toast(d.error||'Failed','error'); }
+  }catch(e){ toast('Generation failed','error'); }
+  btn.textContent = '🤖 Generate'; btn.disabled = false;
+}
+
+function updateSerpPreview(){
+  const title = document.getElementById('serpTitle').value || 'Your SERP Title';
+  const desc = document.getElementById('serpDescription').value || 'Your meta description will appear here...';
+  const url = builderState.platform ? builderState.platform.toLowerCase().replace(/\s/g,'') + '.com › article' : 'yoursite.com › article';
+  document.getElementById('serpPreviewTitle').textContent = title;
+  document.getElementById('serpPreviewUrl').textContent = url;
+  document.getElementById('serpPreviewDesc').textContent = desc;
+  document.getElementById('serpTitleCount').textContent = document.getElementById('serpTitle').value.length;
+  document.getElementById('serpDescCount').textContent = document.getElementById('serpDescription').value.length;
+}
+
+function previewThumbnail(input){
+  if(input.files && input.files[0]){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      showThumbnailPreview(e.target.result);
+      document.getElementById('thumbnailUrl').value = '';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function previewThumbnailUrl(url){
+  if(url.trim()) showThumbnailPreview(url.trim());
+}
+
+function showThumbnailPreview(src){
+  document.getElementById('thumbnailPreview').innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover">`;
+  const serpThumb = document.getElementById('serpPreviewThumb');
+  serpThumb.style.display = 'block';
+  document.getElementById('serpPreviewThumbImg').src = src;
+}
+function editorInsertImage(){
+  // Show a popup with URL input OR file upload
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000';
+  modal.innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:420px">
+      <h3 style="margin:0 0 16px">Insert Image</h3>
+      <div style="margin-bottom:12px">
+        <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600">Image URL</label>
+        <input id="_imgUrl" placeholder="https://example.com/image.jpg" style="background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 14px;font-size:.9rem;width:100%;outline:none">
+      </div>
+      <div style="text-align:center;color:var(--text3);margin:12px 0;font-size:.85rem">— OR —</div>
+      <div style="margin-bottom:16px">
+        <label style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;font-weight:600">Upload from device</label>
+        <input type="file" id="_imgFile" accept="image/*" style="background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-size:.85rem;width:100%">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn-outline" onclick="this.closest('div[style*=fixed]').remove()">Cancel</button>
+        <button class="btn" onclick="confirmImageInsert()">Insert</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+}
+
+function confirmImageInsert(){
+  const urlInput = document.getElementById('_imgUrl');
+  const fileInput = document.getElementById('_imgFile');
+  const modal = urlInput.closest('div[style*="fixed"]');
+  
+  if(urlInput.value.trim()){
+    // Insert by URL
+    insertImageAtCursor(urlInput.value.trim());
+    modal.remove();
+  } else if(fileInput.files.length){
+    // Upload file → convert to base64 and insert
+    const file = fileInput.files[0];
+    if(file.size > 5*1024*1024){ alert('Image must be under 5MB'); return; }
+    const reader = new FileReader();
+    reader.onload = function(e){
+      insertImageAtCursor(e.target.result);
+      modal.remove();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    alert('Enter a URL or select a file');
+  }
+}
+
+function insertImageAtCursor(src){
+  const editor = document.getElementById('editorContent');
+  editor.focus();
+  const img = `<img src="${src}" style="max-width:100%;height:auto;border-radius:8px;margin:12px 0;display:block">`;
+  document.execCommand('insertHTML', false, img);
+}
+function copyArticleHtml(){
+  const html=document.getElementById('editorContent').innerHTML;
+  if(!html){ toast('No article to copy','error'); return; }
+  navigator.clipboard.writeText(html).then(()=>toast('HTML copied to clipboard!','success'));
+}
+
+async function publishArticle(){
+  const html=document.getElementById('editorContent').innerHTML;
+  if(!html){ toast('Generate an article first','error'); return; }
+
+  const titleSelect = document.getElementById('selectedTitleSelect');
+  const selectedTitle = builderState.selectedTitles[titleSelect.value] || builderState.selectedTitles[0];
+  const anchorText = document.getElementById('anchorTextInput').value.trim();
+  const linkUrl = document.getElementById('linkUrlInput').value.trim();
+
+  const accs=await api('/api/accounts');
+  let account_id=null;
+  const matching=(accs.accounts||[]).filter(a=>a.platform.toLowerCase().includes(builderState.platform.toLowerCase()));
+  if(matching.length) account_id=matching[0].id;
+
+  // Show publishing spinner
+  const pr=document.getElementById('publishResult');
+  pr.classList.remove('hidden');
+  pr.innerHTML=`<div style="padding:24px;background:rgba(79,143,255,.08);border:1px solid var(--accent);border-radius:var(--radius);text-align:center">
+    <div class="loading" style="padding:0;margin-bottom:12px">🚀 Publishing to ${esc(builderState.platform)}</div>
+    <p style="color:var(--text2);font-size:.85rem">This may take a moment for browser-based platforms...</p></div>`;
+
+  // Disable publish button
+  const pubBtn = document.querySelector('.btn-green[onclick="publishArticle()"]');
+  if(pubBtn){ pubBtn.disabled=true; pubBtn.textContent='⏳ Publishing...'; }
+
+  try{
+    const d=await api('/api/publish',{method:'POST',body:{
+      platform: builderState.platform,
+      title: selectedTitle,
+      html,
+      keyword: builderState.keyword,
+      anchor_text: anchorText,
+      link_url: linkUrl,
+      account_id,
+      platform_login_id: builderState.platformLoginId,
+      platform_login_pass: builderState.platformLoginPass
+    }});
+    if(d.success && d.url){
+      const noteHtml = d.note ? `<p style="color:var(--text2);font-size:.85rem;margin-top:8px">ℹ️ ${esc(d.note)}</p>` : '';
+      pr.innerHTML=`<div style="padding:20px;background:rgba(52,211,153,.1);border:1px solid var(--green);border-radius:var(--radius)">
+        <strong style="color:var(--green)">✅ Published Successfully!</strong><br>
+        <a href="${d.url}" target="_blank" style="color:var(--green);word-break:break-all;font-size:1.05rem">${d.url}</a>
+        ${noteHtml}
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <a href="${d.url}" target="_blank" class="btn btn-sm" style="text-decoration:none">🔗 View Article</a>
+          <button class="btn-outline btn-sm" onclick="checkPublishedLink('${d.url}')">🔍 Verify Link</button>
+        </div></div>`;
+      toast('Article published!','success');
+    } else if(d.success && d.pending){
+      pr.innerHTML=`<div style="padding:20px;background:rgba(251,191,36,.1);border:1px solid var(--yellow);border-radius:var(--radius)">
+        <strong style="color:var(--yellow)">📋 Saved as Pending Publish</strong><br>
+        <p style="color:var(--text2);margin:8px 0">${esc(d.message)}</p></div>`;
+      toast('Article saved for publishing!','success');
+    } else {
+      pr.innerHTML=`<div style="padding:20px;background:rgba(239,68,68,.1);border:1px solid var(--red);border-radius:var(--radius)">
+        <strong style="color:var(--red)">❌ Publishing Failed</strong><br>
+        <p style="color:var(--text2);margin:8px 0">${esc(d.error||'Unknown error')}</p>
+        <button class="btn btn-sm" onclick="publishArticle()" style="margin-top:10px">🔄 Retry</button></div>`;
+    }
+  }catch(e){ 
+    pr.innerHTML=`<div style="padding:20px;background:rgba(239,68,68,.1);border:1px solid var(--red);border-radius:var(--radius)">
+      <strong style="color:var(--red)">❌ Publishing Error</strong><br>
+      <p style="color:var(--text2);margin:8px 0">Network error. Please try again.</p>
+      <button class="btn btn-sm" onclick="publishArticle()" style="margin-top:10px">🔄 Retry</button></div>`;
+  }
+
+  // Re-enable publish button
+  if(pubBtn){ pubBtn.disabled=false; pubBtn.textContent='🚀 Publish'; }
+}
+
+async function checkPublishedLink(url){
+  const d=await api('/api/check-live',{method:'POST',body:{url}});
+  toast(d.live?'✅ Link is live!':'❌ Link not reachable', d.live?'success':'error');
+}
+
+// ─── Links ─────────────────────────────────────────────────────────────────
+async function loadLinks(){
+  const d=await api('/api/links');
+  const links=d.links||[];
+  const tb=document.getElementById('linksTable');
+  const empty=document.getElementById('linksEmpty');
+  if(!links.length){ tb.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  tb.innerHTML=links.map(l=>
+    `<tr>
+      <td>${esc(l.platform)}</td>
+      <td><a href="${esc(l.url)}" target="_blank" style="word-break:break-all;font-size:.8rem">${esc(l.url).substring(0,60)}…</a></td>
+      <td style="font-size:.8rem">${esc(l.keyword||'')}</td>
+      <td><span class="badge ${l.is_live?'badge-live':'badge-dead'}">${l.is_live?'Live':'Unchecked'}</span></td>
+      <td style="font-size:.8rem;color:var(--text3)">${(l.created_at||'').substring(0,10)}</td>
+      <td><button class="btn-outline btn-sm" style="padding:4px 8px" onclick="checkLink('${esc(l.url)}')">🔍</button>
+          <button class="btn-outline btn-sm" style="padding:4px 8px;color:var(--red)" onclick="deleteLink(${l.id})">✕</button></td>
+    </tr>`
+  ).join('');
+}
+
+async function checkLink(url){
+  const d=await api('/api/check-live',{method:'POST',body:{url}});
+  toast(d.live?'✅ Live':'❌ Not reachable', d.live?'success':'error');
+  loadLinks();
+}
+
+async function checkAllLinks(){
+  const d=await api('/api/links');
+  const links=d.links||[];
+  if(!links.length){ toast('No links to check','error'); return; }
+  toast(`Checking ${links.length} links...`,'success');
+  for(const l of links){ await api('/api/check-live',{method:'POST',body:{url:l.url}}); }
+  toast('All links checked!','success');
+  loadLinks();
+}
+
+async function deleteLink(id){
+  if(!confirm('Delete this link?')) return;
+  await api('/api/links/'+id,{method:'DELETE'});
+  toast('Link deleted','success');
+  loadLinks();
+}
+
+function showAddLinkModal(){ document.getElementById('addLinkModal').classList.add('show'); }
+async function saveLink(){
+  const url=document.getElementById('linkUrl').value.trim();
+  if(!url){ toast('URL is required','error'); return; }
+  await api('/api/links',{method:'POST',body:{
+    url, platform:document.getElementById('linkPlatform').value.trim(),
+    keyword:document.getElementById('linkKeyword').value.trim(),
+    anchor_text:document.getElementById('linkAnchor').value.trim()
+  }});
+  closeModal('addLinkModal');
+  toast('Link added','success');
+  loadLinks();
+  ['linkPlatform','linkUrl','linkKeyword','linkAnchor'].forEach(id=>document.getElementById(id).value='');
+}
+
+function exportLinks(){ window.open('/api/links/export','_blank'); }
+
+// ─── Accounts ──────────────────────────────────────────────────────────────
+async function loadAccounts(){
+  const d=await api('/api/accounts');
+  const accs=d.accounts||[];
+  const empty=document.getElementById('accountsEmpty');
+  const list=document.getElementById('accountsList');
+  if(!accs.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML=accs.map(a=>
+    `<div class="acc-item">
+      <div class="acc-info"><div class="acc-plat">${esc(a.platform)}</div><div class="acc-label">${esc(a.label)} · ${a.credential_preview}</div></div>
+      <button class="btn-outline btn-sm" style="color:var(--red);padding:4px 10px" onclick="deleteAccount(${a.id})">✕</button>
+    </div>`
+  ).join('');
+}
+
+function showAddAccountModal(){ document.getElementById('addAccountModal').classList.add('show'); }
+async function saveAccount(){
+  const platform=document.getElementById('accPlatform').value;
+  const label=document.getElementById('accLabel').value.trim();
+  const credential=document.getElementById('accCredential').value.trim();
+  if(!credential){ toast('Credentials are required','error'); return; }
+  await api('/api/accounts',{method:'POST',body:{platform,label,credential}});
+  closeModal('addAccountModal');
+  toast('Account added','success');
+  loadAccounts();
+  document.getElementById('accLabel').value='';
+  document.getElementById('accCredential').value='';
+}
+
+async function deleteAccount(id){
+  if(!confirm('Delete this account?')) return;
+  await api('/api/accounts/'+id,{method:'DELETE'});
+  toast('Account deleted','success');
+  loadAccounts();
+}
+
+// ─── Settings ──────────────────────────────────────────────────────────────
+async function saveSettings(){
+  const name=document.getElementById('settingsName').value.trim();
+  const url=document.getElementById('settingsUrl').value.trim();
+  const d=await api('/api/auth/update',{method:'PUT',body:{website_name:name,website_url:url}});
+  if(d.success){
+    currentUser=d.user;
+    document.getElementById('sidebarSite').textContent=currentUser.website_name+' · '+currentUser.website_url.replace(/https?:\/\//,'');
+    toast('Settings saved','success');
+  }
+}
+
+// ─── Helpers ───────────────────────────────────────────────────────────────
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('show'); }));
+
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show '+(type||'');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+(async function(){
+  try{
+    const d=await api('/api/auth/me');
+    if(d.user){ currentUser=d.user; enterApp(); }
+  }catch(e){}
+})();
+
+document.getElementById('loginPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('regSiteUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') doRegister(); });
+document.getElementById('keywordInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+</script>
+</body>
+</html>
