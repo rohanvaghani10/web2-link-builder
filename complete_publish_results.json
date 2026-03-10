@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-03-10 07:09:24",
+  "article_title": "AI-Powered Digital Marketing Revolution: Complete Strategy Guide 2026",
+  "total_platforms": 6,
+  "successful": 1,
+  "failed": 5,
+  "success_rate": "16.7%",
+  "results": [
+    {
+      "platform": "Telegraph",
+      "success": true,
+      "url": "https://telegra.ph/AI-Powered-Digital-Marketing-Revolution-Complete-Strategy-Guide-2026-03-10"
+    },
+    {
+      "platform": "Blogger",
+      "success": false,
+      "error": "Page.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator(\"a:has-text(\\\"New Post\\\"), [aria-label*=\\\"New post\\\"]\")\n"
+    },
+    {
+      "platform": "Medium",
+      "success": false,
+      "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"https://medium.com/\", waiting until \"networkidle\"\n"
+    },
+    {
+      "platform": "WordPress",
+      "success": false,
+      "error": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://wordpress.com/log-in\nCall log:\n  - navigating to \"https://wordpress.com/log-in\", waiting until \"networkidle\"\n"
+    },
+    {
+      "platform": "Tumblr",
+      "success": false,
+      "error": "Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid*=\\\"title\\\"], .editor-title\")\n"
+    },
+    {
+      "platform": "LinkedIn",
+      "success": false,
+      "error": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button:has-text(\\\"Write article\\\"), a:has-text(\\\"Write article\\\")\")\n"
+    }
+  ]
+}
